@@ -1,5 +1,5 @@
 package dto
 
 type StoreRequest struct {
-	Name string `json:"name" validate:"required"`
+	Name string `json:"nama_toko" validate:"required"`
 }

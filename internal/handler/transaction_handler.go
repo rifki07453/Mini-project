@@ -32,11 +32,24 @@ func (h *TransactionHandler) Create(c *fiber.Ctx) error {
 
 func (h *TransactionHandler) FindAll(c *fiber.Ctx) error {
 	userID := uint(c.Locals("user_id").(float64))
-	transactions, err := h.transactionUsecase.FindAll(userID)
+
+	limit := c.QueryInt("limit", 10)
+	page := c.QueryInt("page", 1)
+	offset := (page - 1) * limit
+
+	transactions, total, err := h.transactionUsecase.FindAll(userID, limit, offset)
 	if err != nil {
 		return c.Status(fiber.StatusInternalServerError).JSON(fiber.Map{"message": err.Error()})
 	}
-	return c.JSON(fiber.Map{"data": transactions})
+
+	return c.JSON(fiber.Map{
+		"data": transactions,
+		"meta": fiber.Map{
+			"total": total,
+			"page":  page,
+			"limit": limit,
+		},
+	})
 }
 
 func (h *TransactionHandler) FindByID(c *fiber.Ctx) error {

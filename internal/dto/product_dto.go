@@ -1,11 +1,12 @@
 package dto
 
 type ProductRequest struct {
-	CategoryID  uint    `json:"category_id" form:"category_id" validate:"required"`
-	Name        string  `json:"name" form:"name" validate:"required"`
-	Price       float64 `json:"price" form:"price" validate:"required"`
-	Stock       int     `json:"stock" form:"stock" validate:"required"`
-	Description string  `json:"description" form:"description"`
+	CategoryID    uint    `json:"category_id" form:"category_id" validate:"required"`
+	Name          string  `json:"nama_produk" form:"nama_produk" validate:"required"`
+	ResellerPrice float64 `json:"harga_reseller" form:"harga_reseller" validate:"required"`
+	ConsumerPrice float64 `json:"harga_konsumen" form:"harga_konsumen" validate:"required"`
+	Stock         int     `json:"stok" form:"stok" validate:"required"`
+	Description   string  `json:"deskripsi" form:"deskripsi"`
 }
 
 type ProductFilter struct {

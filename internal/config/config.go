@@ -24,7 +24,7 @@ func LoadConfig() *Config {
 		DBHost: getEnv("DB_HOST", "127.0.0.1"),
 		DBPort: getEnv("DB_PORT", "3306"),
 		DBName: getEnv("DB_NAME", "rakamin_mini_project"),
-		Port:   getEnv("PORT", "8080"),
+		Port:   getEnv("PORT", "8000"),
 	}
 }
 

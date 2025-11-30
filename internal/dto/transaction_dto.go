@@ -2,11 +2,11 @@ package dto
 
 type TransactionDetailRequest struct {
 	ProductID uint `json:"product_id" validate:"required"`
-	Quantity  int  `json:"quantity" validate:"required,min=1"`
+	Quantity  int  `json:"kuantitas" validate:"required,min=1"`
 }
 
 type TransactionRequest struct {
-	AddressID     uint                       `json:"address_id" validate:"required"`
-	PaymentMethod string                     `json:"payment_method" validate:"required"`
-	Details       []TransactionDetailRequest `json:"details" validate:"required,min=1"`
+	AddressID     uint                       `json:"alamat_kirim" validate:"required"`
+	PaymentMethod string                     `json:"method_bayar" validate:"required"`
+	Details       []TransactionDetailRequest `json:"detail_trx" validate:"required,min=1"`
 }

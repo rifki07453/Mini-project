@@ -10,7 +10,9 @@ import (
 
 type StoreUsecase interface {
 	GetMyStore(userID uint) (*entity.Store, error)
-	Update(userID uint, req dto.StoreRequest) error
+	Update(userID uint, req dto.StoreRequest, imagePath string) error
+	FindAll() ([]entity.Store, error)
+	FindByID(id uint) (*entity.Store, error)
 }
 
 type storeUsecase struct {
@@ -25,7 +27,7 @@ func (u *storeUsecase) GetMyStore(userID uint) (*entity.Store, error) {
 	return u.storeRepo.FindByUserID(userID)
 }
 
-func (u *storeUsecase) Update(userID uint, req dto.StoreRequest) error {
+func (u *storeUsecase) Update(userID uint, req dto.StoreRequest, imagePath string) error {
 	store, err := u.storeRepo.FindByUserID(userID)
 	if err != nil {
 		return err
@@ -36,5 +38,16 @@ func (u *storeUsecase) Update(userID uint, req dto.StoreRequest) error {
 
 	store.Name = req.Name
 	store.Url = utils.GenerateSlug(req.Name)
+	if imagePath != "" {
+		store.UrlFoto = imagePath
+	}
 	return u.storeRepo.Update(store)
+}
+
+func (u *storeUsecase) FindAll() ([]entity.Store, error) {
+	return u.storeRepo.FindAll()
+}
+
+func (u *storeUsecase) FindByID(id uint) (*entity.Store, error) {
+	return u.storeRepo.FindByID(id)
 }

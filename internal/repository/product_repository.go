@@ -42,10 +42,10 @@ func (r *productRepository) FindAll(filter map[string]interface{}, pagination ma
 		query = query.Where("store_id = ?", val)
 	}
 	if val, ok := filter["min_price"]; ok && val != 0 {
-		query = query.Where("price >= ?", val)
+		query = query.Where("reseller_price >= ?", val)
 	}
 	if val, ok := filter["max_price"]; ok && val != 0 {
-		query = query.Where("price <= ?", val)
+		query = query.Where("reseller_price <= ?", val)
 	}
 
 	query.Count(&total)

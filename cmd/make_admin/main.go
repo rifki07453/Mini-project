@@ -6,6 +6,7 @@ import (
 	"Rakamin_Mini_Project/pkg/database"
 	"fmt"
 	"log"
+	"os"
 )
 
 func main() {
@@ -17,7 +18,11 @@ func main() {
 	database.ConnectDB(dsn)
 
 	// Update user to admin
-	email := "john@example.com" // Hardcoded for simplicity
+	if len(os.Args) < 2 {
+		log.Fatal("Usage: go run cmd/make_admin/main.go <email>")
+	}
+	email := os.Args[1]
+
 	var user entity.User
 	if err := database.DB.Where("email = ?", email).First(&user).Error; err != nil {
 		log.Fatal("User not found: ", err)
@@ -28,5 +33,5 @@ func main() {
 		log.Fatal("Failed to update user: ", err)
 	}
 
-	fmt.Println("User promoted to admin successfully")
+	fmt.Printf("User %s promoted to admin successfully\n", email)
 }

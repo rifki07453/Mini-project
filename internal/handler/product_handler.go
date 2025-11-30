@@ -26,18 +26,22 @@ func (h *ProductHandler) Create(c *fiber.Ctx) error {
 		return c.Status(fiber.StatusBadRequest).JSON(fiber.Map{"message": "Invalid request body"})
 	}
 
-	// Handle file upload
-	file, err := c.FormFile("image")
-	var imagePath string
+	// Handle multiple file upload
+	form, err := c.MultipartForm()
+	var imagePaths []string
 	if err == nil {
-		filename := fmt.Sprintf("%d_%s", time.Now().Unix(), file.Filename)
-		imagePath = fmt.Sprintf("uploads/%s", filename)
-		if err := c.SaveFile(file, imagePath); err != nil {
-			return c.Status(fiber.StatusInternalServerError).JSON(fiber.Map{"message": "Failed to save image"})
+		files := form.File["photos"]
+		for _, file := range files {
+			filename := fmt.Sprintf("%d_%s", time.Now().Unix(), file.Filename)
+			imagePath := fmt.Sprintf("uploads/%s", filename)
+			if err := c.SaveFile(file, imagePath); err != nil {
+				return c.Status(fiber.StatusInternalServerError).JSON(fiber.Map{"message": "Failed to save image"})
+			}
+			imagePaths = append(imagePaths, imagePath)
 		}
 	}
 
-	if err := h.productUsecase.Create(userID, req, imagePath); err != nil {
+	if err := h.productUsecase.Create(userID, req, imagePaths); err != nil {
 		return c.Status(fiber.StatusBadRequest).JSON(fiber.Map{"message": err.Error()})
 	}
 

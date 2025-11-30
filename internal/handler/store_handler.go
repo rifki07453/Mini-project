@@ -3,6 +3,9 @@ package handler
 import (
 	"Rakamin_Mini_Project/internal/dto"
 	"Rakamin_Mini_Project/internal/usecase"
+	"fmt"
+	"strconv"
+	"time"
 
 	"github.com/gofiber/fiber/v2"
 )
@@ -32,9 +35,37 @@ func (h *StoreHandler) Update(c *fiber.Ctx) error {
 		return c.Status(fiber.StatusBadRequest).JSON(fiber.Map{"message": "Invalid request body"})
 	}
 
-	if err := h.storeUsecase.Update(userID, req); err != nil {
+	// Handle file upload
+	file, err := c.FormFile("photo")
+	var imagePath string
+	if err == nil {
+		filename := fmt.Sprintf("%d_%s", time.Now().Unix(), file.Filename)
+		imagePath = fmt.Sprintf("uploads/%s", filename)
+		if err := c.SaveFile(file, imagePath); err != nil {
+			return c.Status(fiber.StatusInternalServerError).JSON(fiber.Map{"message": "Failed to save image"})
+		}
+	}
+
+	if err := h.storeUsecase.Update(userID, req, imagePath); err != nil {
 		return c.Status(fiber.StatusBadRequest).JSON(fiber.Map{"message": err.Error()})
 	}
 
 	return c.JSON(fiber.Map{"message": "Store updated successfully"})
+}
+
+func (h *StoreHandler) FindAll(c *fiber.Ctx) error {
+	stores, err := h.storeUsecase.FindAll()
+	if err != nil {
+		return c.Status(fiber.StatusInternalServerError).JSON(fiber.Map{"message": err.Error()})
+	}
+	return c.JSON(fiber.Map{"data": stores})
+}
+
+func (h *StoreHandler) FindByID(c *fiber.Ctx) error {
+	id, _ := strconv.Atoi(c.Params("id"))
+	store, err := h.storeUsecase.FindByID(uint(id))
+	if err != nil {
+		return c.Status(fiber.StatusNotFound).JSON(fiber.Map{"message": err.Error()})
+	}
+	return c.JSON(fiber.Map{"data": store})
 }

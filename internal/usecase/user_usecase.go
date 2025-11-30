@@ -12,6 +12,7 @@ type UserUsecase interface {
 	Register(req dto.RegisterRequest) error
 	Login(req dto.LoginRequest) (string, error)
 	UpdateProfile(userID uint, req dto.RegisterRequest) error
+	GetProfile(userID uint) (*entity.User, error)
 }
 
 type userUsecase struct {
@@ -43,13 +44,19 @@ func (u *userUsecase) Register(req dto.RegisterRequest) error {
 
 	// Create User with Store
 	user := &entity.User{
-		Name:     req.Name,
-		Email:    req.Email,
-		Phone:    req.Phone,
-		Password: hashedPassword,
+		Name:         req.Name,
+		Email:        req.Email,
+		Phone:        req.Phone,
+		Password:     hashedPassword,
+		TanggalLahir: req.TanggalLahir,
+		JenisKelamin: req.JenisKelamin,
+		Tentang:      req.Tentang,
+		Pekerjaan:    req.Pekerjaan,
+		IdProvinsi:   req.IdProvinsi,
+		IdKota:       req.IdKota,
 		Store: &entity.Store{
 			Name: "Toko " + req.Name,
-			Url:  utils.GenerateSlug("Toko " + req.Name), // Need to implement this utility or just simple slug
+			Url:  utils.GenerateSlug("Toko " + req.Name),
 		},
 	}
 
@@ -57,13 +64,14 @@ func (u *userUsecase) Register(req dto.RegisterRequest) error {
 }
 
 func (u *userUsecase) Login(req dto.LoginRequest) (string, error) {
-	user, err := u.userRepo.FindByEmail(req.Email)
+	// Login by Phone (no_telp) as per Postman
+	user, err := u.userRepo.FindByPhone(req.Phone)
 	if err != nil || user.ID == 0 {
-		return "", errors.New("invalid email or password")
+		return "", errors.New("invalid phone or password")
 	}
 
 	if !utils.CheckPasswordHash(req.Password, user.Password) {
-		return "", errors.New("invalid email or password")
+		return "", errors.New("invalid phone or password")
 	}
 
 	token, err := utils.GenerateToken(user.ID, user.IsAdmin)
@@ -108,4 +116,8 @@ func (u *userUsecase) UpdateProfile(userID uint, req dto.RegisterRequest) error 
 	}
 
 	return u.userRepo.Update(user)
+}
+
+func (u *userUsecase) GetProfile(userID uint) (*entity.User, error) {
+	return u.userRepo.FindByID(userID)
 }

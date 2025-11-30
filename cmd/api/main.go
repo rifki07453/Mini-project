@@ -35,6 +35,7 @@ func main() {
 		&entity.Transaction{},
 		&entity.TransactionDetail{},
 		&entity.ProductLog{},
+		&entity.ProductPhoto{},
 	)
 	if err != nil {
 		log.Fatal("Failed to migrate database: ", err)
@@ -74,44 +75,59 @@ func main() {
 
 	// Routes
 	api := app.Group("/api/v1")
-	api.Post("/register", userHandler.Register)
-	api.Post("/login", userHandler.Login)
+	auth := api.Group("/auth")
+	auth.Post("/register", userHandler.Register)
+	auth.Post("/login", userHandler.Login)
 	app.Static("/uploads", "./uploads")
 
 	// Protected Routes
-	api.Put("/profile", middleware.AuthMiddleware, userHandler.UpdateProfile)
+	api.Get("/user", middleware.AuthMiddleware, userHandler.GetProfile)
+	api.Put("/user", middleware.AuthMiddleware, userHandler.UpdateProfile)
 
-	addresses := api.Group("/addresses", middleware.AuthMiddleware)
+	addresses := api.Group("/user/alamat", middleware.AuthMiddleware)
 	addresses.Post("/", addressHandler.Create)
 	addresses.Get("/", addressHandler.FindAll)
 	addresses.Get("/:id", addressHandler.FindByID)
 	addresses.Put("/:id", addressHandler.Update)
 	addresses.Delete("/:id", addressHandler.Delete)
 
-	categories := api.Group("/categories", middleware.AuthMiddleware, middleware.AdminMiddleware)
+	categories := api.Group("/category", middleware.AuthMiddleware, middleware.AdminMiddleware)
 	categories.Post("/", categoryHandler.Create)
 	categories.Get("/", categoryHandler.FindAll)
 	categories.Get("/:id", categoryHandler.FindByID)
 	categories.Put("/:id", categoryHandler.Update)
 	categories.Delete("/:id", categoryHandler.Delete)
 
-	products := api.Group("/products")
+	products := api.Group("/product")
 	products.Get("/", productHandler.FindAll)
 	products.Get("/:id", productHandler.FindByID)
 
-	productsProtected := api.Group("/products", middleware.AuthMiddleware)
+	productsProtected := api.Group("/product", middleware.AuthMiddleware)
 	productsProtected.Post("/", productHandler.Create)
 	productsProtected.Put("/:id", productHandler.Update)
 	productsProtected.Delete("/:id", productHandler.Delete)
 
-	stores := api.Group("/stores", middleware.AuthMiddleware)
-	stores.Get("/", storeHandler.GetMyStore)
-	stores.Put("/", storeHandler.Update)
+	stores := api.Group("/toko", middleware.AuthMiddleware)
+	stores.Get("/", storeHandler.FindAll)
+	stores.Get("/my", storeHandler.GetMyStore)
+	stores.Get("/:id", storeHandler.FindByID)
+	stores.Put("/:id", storeHandler.Update) // Postman uses /toko/1 for update? Or /toko/my? User log says PUT /api/v1/toko/1. Let's assume ID is passed but ignored or verified.
+	// Actually, StoreHandler.Update uses userID from token, so ID in param might be redundant but if Postman sends it, we should handle the route.
+	// Let's map PUT /:id to Update.
 
-	transactions := api.Group("/transactions", middleware.AuthMiddleware)
+	transactions := api.Group("/trx", middleware.AuthMiddleware)
 	transactions.Post("/", transactionHandler.Create)
 	transactions.Get("/", transactionHandler.FindAll)
 	transactions.Get("/:id", transactionHandler.FindByID)
+
+	// Region Routes
+	regionUsecase := usecase.NewRegionUsecase()
+	regionHandler := handler.NewRegionHandler(regionUsecase)
+	provCity := api.Group("/provcity")
+	provCity.Get("/listprovincies", regionHandler.GetProvinces)
+	provCity.Get("/listcities/:province_id", regionHandler.GetCities)
+	provCity.Get("/detailprovince/:province_id", regionHandler.GetProvinceDetail)
+	provCity.Get("/detailcity/:city_id", regionHandler.GetCityDetail)
 
 	app.Get("/", func(c *fiber.Ctx) error {
 		return c.SendString("Hello, Rakamin Mini Project!")

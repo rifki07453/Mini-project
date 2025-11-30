@@ -9,7 +9,7 @@ import (
 )
 
 type ProductUsecase interface {
-	Create(userID uint, req dto.ProductRequest, imagePath string) error
+	Create(userID uint, req dto.ProductRequest, imagePaths []string) error
 	FindAll(filter dto.ProductFilter) ([]entity.Product, int64, error)
 	FindByID(id uint) (*entity.Product, error)
 	Update(userID, productID uint, req dto.ProductRequest, imagePath string) error
@@ -25,32 +25,35 @@ func NewProductUsecase(productRepo repository.ProductRepository, userRepo reposi
 	return &productUsecase{productRepo, userRepo}
 }
 
-func (u *productUsecase) Create(userID uint, req dto.ProductRequest, imagePath string) error {
+func (u *productUsecase) Create(userID uint, req dto.ProductRequest, imagePaths []string) error {
 	// Get user's store
 	user, err := u.userRepo.FindByID(userID)
 	if err != nil {
 		return err
 	}
-	// Note: In real app, we should preload Store. Assuming FindByID preloads or we fetch Store separately.
-	// My FindByID implementation in UserRepository currently does NOT preload Store. I should fix that or fetch Store.
-	// Actually, User struct has Store *Store. But GORM needs Preload.
-	// Let's assume I'll fix UserRepository or fetch Store here.
-	// For now, let's just fetch Store by UserID if I had StoreRepository, or update UserRepository.
-	// I'll update UserRepository to Preload Store.
 
 	if user.Store == nil {
 		return errors.New("user does not have a store")
 	}
 
+	// Prepare Photos
+	var photos []entity.ProductPhoto
+	for _, path := range imagePaths {
+		photos = append(photos, entity.ProductPhoto{
+			Url: path,
+		})
+	}
+
 	product := &entity.Product{
-		StoreID:     user.Store.ID,
-		CategoryID:  req.CategoryID,
-		Name:        req.Name,
-		Slug:        utils.GenerateSlug(req.Name),
-		Price:       req.Price,
-		Stock:       req.Stock,
-		Description: req.Description,
-		ImageUrl:    imagePath,
+		StoreID:       user.Store.ID,
+		CategoryID:    req.CategoryID,
+		Name:          req.Name,
+		Slug:          utils.GenerateSlug(req.Name),
+		ResellerPrice: req.ResellerPrice,
+		ConsumerPrice: req.ConsumerPrice,
+		Stock:         req.Stock,
+		Description:   req.Description,
+		Photos:        photos,
 	}
 
 	return u.productRepo.Create(product)
@@ -104,11 +107,15 @@ func (u *productUsecase) Update(userID, productID uint, req dto.ProductRequest, 
 	product.CategoryID = req.CategoryID
 	product.Name = req.Name
 	product.Slug = utils.GenerateSlug(req.Name)
-	product.Price = req.Price
+	product.ResellerPrice = req.ResellerPrice
+	product.ConsumerPrice = req.ConsumerPrice
 	product.Stock = req.Stock
 	product.Description = req.Description
 	if imagePath != "" {
-		product.ImageUrl = imagePath
+		// Append new photo
+		product.Photos = append(product.Photos, entity.ProductPhoto{
+			Url: imagePath,
+		})
 	}
 
 	return u.productRepo.Update(product)
