@@ -11,7 +11,7 @@ import (
 func main() {
 	baseURL := "http://localhost:8080/api/v1"
 
-	// Register
+	// Register user
 	registerPayload := map[string]string{
 		"name":     "John Doe",
 		"email":    "john@example.com",
@@ -28,7 +28,7 @@ func main() {
 	body, _ := ioutil.ReadAll(resp.Body)
 	fmt.Println("Register Response:", string(body))
 
-	// Login
+	// Login user
 	loginPayload := map[string]string{
 		"email":    "john@example.com",
 		"password": "password123",

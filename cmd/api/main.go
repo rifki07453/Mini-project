@@ -17,15 +17,16 @@ import (
 )
 
 func main() {
-	// Load Config
+
+	// Load configuration
 	cfg := config.LoadConfig()
 
-	// Connect Database
+	// Connect to database
 	dsn := fmt.Sprintf("%s:%s@tcp(%s:%s)/%s?charset=utf8mb4&parseTime=True&loc=Local",
 		cfg.DBUser, cfg.DBPass, cfg.DBHost, cfg.DBPort, cfg.DBName)
 	database.ConnectDB(dsn)
 
-	// Auto Migrate
+	// Run database migrations
 	err := database.DB.AutoMigrate(
 		&entity.User{},
 		&entity.Store{},
@@ -42,14 +43,14 @@ func main() {
 	}
 	log.Println("Database migration completed successfully")
 
-	// Init Fiber
+	// Initialize Fiber app
 	app := fiber.New()
 
-	// Middleware
+	// Setup middleware
 	app.Use(logger.New())
 	app.Use(cors.New())
 
-	// Repositories
+	// Initialize repositories
 	userRepo := repository.NewUserRepository(database.DB)
 	addressRepo := repository.NewAddressRepository(database.DB)
 	categoryRepo := repository.NewCategoryRepository(database.DB)
@@ -57,7 +58,7 @@ func main() {
 	storeRepo := repository.NewStoreRepository(database.DB)
 	transactionRepo := repository.NewTransactionRepository(database.DB)
 
-	// Usecases
+	// Initialize usecases
 	userUsecase := usecase.NewUserUsecase(userRepo)
 	addressUsecase := usecase.NewAddressUsecase(addressRepo)
 	categoryUsecase := usecase.NewCategoryUsecase(categoryRepo)
@@ -65,7 +66,7 @@ func main() {
 	storeUsecase := usecase.NewStoreUsecase(storeRepo)
 	transactionUsecase := usecase.NewTransactionUsecase(transactionRepo, productRepo, addressRepo, storeRepo, categoryRepo)
 
-	// Handlers
+	// Initialize handlers
 	userHandler := handler.NewUserHandler(userUsecase)
 	addressHandler := handler.NewAddressHandler(addressUsecase)
 	categoryHandler := handler.NewCategoryHandler(categoryUsecase)
@@ -73,14 +74,14 @@ func main() {
 	storeHandler := handler.NewStoreHandler(storeUsecase)
 	transactionHandler := handler.NewTransactionHandler(transactionUsecase)
 
-	// Routes
+	// Setup routes
 	api := app.Group("/api/v1")
 	auth := api.Group("/auth")
 	auth.Post("/register", userHandler.Register)
 	auth.Post("/login", userHandler.Login)
 	app.Static("/uploads", "./uploads")
 
-	// Protected Routes
+	// Protected routes
 	api.Get("/user", middleware.AuthMiddleware, userHandler.GetProfile)
 	api.Put("/user", middleware.AuthMiddleware, userHandler.UpdateProfile)
 
@@ -111,16 +112,14 @@ func main() {
 	stores.Get("/", storeHandler.FindAll)
 	stores.Get("/my", storeHandler.GetMyStore)
 	stores.Get("/:id", storeHandler.FindByID)
-	stores.Put("/:id", storeHandler.Update) // Postman uses /toko/1 for update? Or /toko/my? User log says PUT /api/v1/toko/1. Let's assume ID is passed but ignored or verified.
-	// Actually, StoreHandler.Update uses userID from token, so ID in param might be redundant but if Postman sends it, we should handle the route.
-	// Let's map PUT /:id to Update.
+	stores.Put("/:id", storeHandler.Update)
 
 	transactions := api.Group("/trx", middleware.AuthMiddleware)
 	transactions.Post("/", transactionHandler.Create)
 	transactions.Get("/", transactionHandler.FindAll)
 	transactions.Get("/:id", transactionHandler.FindByID)
 
-	// Region Routes
+	// Region routes
 	regionUsecase := usecase.NewRegionUsecase()
 	regionHandler := handler.NewRegionHandler(regionUsecase)
 	provCity := api.Group("/provcity")
@@ -133,6 +132,6 @@ func main() {
 		return c.SendString("Hello, Rakamin Mini Project!")
 	})
 
-	// Start Server
+	// Start server
 	log.Fatal(app.Listen(":" + cfg.Port))
 }

@@ -24,25 +24,24 @@ func NewUserUsecase(userRepo repository.UserRepository) UserUsecase {
 }
 
 func (u *userUsecase) Register(req dto.RegisterRequest) error {
-	// Check if email already exists
+	// Check if email exists
 	existingUser, _ := u.userRepo.FindByEmail(req.Email)
 	if existingUser != nil && existingUser.ID != 0 {
 		return errors.New("email already registered")
 	}
 
-	// Check if phone already exists
+	// Check if phone exists
 	existingPhone, _ := u.userRepo.FindByPhone(req.Phone)
 	if existingPhone != nil && existingPhone.ID != 0 {
 		return errors.New("phone number already registered")
 	}
-
 	// Hash password
 	hashedPassword, err := utils.HashPassword(req.Password)
 	if err != nil {
 		return err
 	}
 
-	// Create User with Store
+	// Create user and store
 	user := &entity.User{
 		Name:         req.Name,
 		Email:        req.Email,
@@ -64,7 +63,8 @@ func (u *userUsecase) Register(req dto.RegisterRequest) error {
 }
 
 func (u *userUsecase) Login(req dto.LoginRequest) (string, error) {
-	// Login by Phone (no_telp) as per Postman
+
+	// Find user by phone
 	user, err := u.userRepo.FindByPhone(req.Phone)
 	if err != nil || user.ID == 0 {
 		return "", errors.New("invalid phone or password")
@@ -92,7 +92,8 @@ func (u *userUsecase) UpdateProfile(userID uint, req dto.RegisterRequest) error 
 		user.Name = req.Name
 	}
 	if req.Email != "" {
-		// Check if email is taken by another user
+
+		// Check email uniqueness
 		existingUser, _ := u.userRepo.FindByEmail(req.Email)
 		if existingUser.ID != 0 && existingUser.ID != user.ID {
 			return errors.New("email already registered")
@@ -100,7 +101,8 @@ func (u *userUsecase) UpdateProfile(userID uint, req dto.RegisterRequest) error 
 		user.Email = req.Email
 	}
 	if req.Phone != "" {
-		// Check if phone is taken
+
+		// Check phone uniqueness
 		existingPhone, _ := u.userRepo.FindByPhone(req.Phone)
 		if existingPhone.ID != 0 && existingPhone.ID != user.ID {
 			return errors.New("phone number already registered")

@@ -22,11 +22,12 @@ func (h *ProductHandler) Create(c *fiber.Ctx) error {
 	userID := uint(c.Locals("user_id").(float64))
 
 	var req dto.ProductRequest
+	// Parse request body
 	if err := c.BodyParser(&req); err != nil {
 		return c.Status(fiber.StatusBadRequest).JSON(fiber.Map{"message": "Invalid request body"})
 	}
 
-	// Handle multiple file upload
+	// Handle file uploads
 	form, err := c.MultipartForm()
 	var imagePaths []string
 	if err == nil {
@@ -41,6 +42,7 @@ func (h *ProductHandler) Create(c *fiber.Ctx) error {
 		}
 	}
 
+	// Create product
 	if err := h.productUsecase.Create(userID, req, imagePaths); err != nil {
 		return c.Status(fiber.StatusBadRequest).JSON(fiber.Map{"message": err.Error()})
 	}
@@ -50,10 +52,12 @@ func (h *ProductHandler) Create(c *fiber.Ctx) error {
 
 func (h *ProductHandler) FindAll(c *fiber.Ctx) error {
 	var filter dto.ProductFilter
+	// Parse query parameters
 	if err := c.QueryParser(&filter); err != nil {
 		return c.Status(fiber.StatusBadRequest).JSON(fiber.Map{"message": "Invalid query parameters"})
 	}
 
+	// Fetch products
 	products, total, err := h.productUsecase.FindAll(filter)
 	if err != nil {
 		return c.Status(fiber.StatusInternalServerError).JSON(fiber.Map{"message": err.Error()})
@@ -87,7 +91,6 @@ func (h *ProductHandler) Update(c *fiber.Ctx) error {
 		return c.Status(fiber.StatusBadRequest).JSON(fiber.Map{"message": "Invalid request body"})
 	}
 
-	// Handle file upload
 	file, err := c.FormFile("image")
 	var imagePath string
 	if err == nil {

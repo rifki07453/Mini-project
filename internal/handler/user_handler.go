@@ -17,6 +17,7 @@ func NewUserHandler(userUsecase usecase.UserUsecase) *UserHandler {
 
 func (h *UserHandler) Register(c *fiber.Ctx) error {
 	var req dto.RegisterRequest
+	// Parse request body
 	if err := c.BodyParser(&req); err != nil {
 		return c.Status(fiber.StatusBadRequest).JSON(fiber.Map{
 			"status":  false,
@@ -26,7 +27,7 @@ func (h *UserHandler) Register(c *fiber.Ctx) error {
 		})
 	}
 
-	// Simple validation
+	// Validate input
 	if req.Name == "" || req.Email == "" || req.Phone == "" || req.Password == "" {
 		return c.Status(fiber.StatusBadRequest).JSON(fiber.Map{
 			"status":  false,
@@ -36,6 +37,7 @@ func (h *UserHandler) Register(c *fiber.Ctx) error {
 		})
 	}
 
+	// Register user
 	if err := h.userUsecase.Register(req); err != nil {
 		return c.Status(fiber.StatusBadRequest).JSON(fiber.Map{
 			"status":  false,
@@ -55,6 +57,7 @@ func (h *UserHandler) Register(c *fiber.Ctx) error {
 
 func (h *UserHandler) Login(c *fiber.Ctx) error {
 	var req dto.LoginRequest
+	// Parse request body
 	if err := c.BodyParser(&req); err != nil {
 		return c.Status(fiber.StatusBadRequest).JSON(fiber.Map{
 			"status":  false,
@@ -73,6 +76,7 @@ func (h *UserHandler) Login(c *fiber.Ctx) error {
 		})
 	}
 
+	// Authenticate user
 	token, err := h.userUsecase.Login(req)
 	if err != nil {
 		return c.Status(fiber.StatusUnauthorized).JSON(fiber.Map{
@@ -82,17 +86,6 @@ func (h *UserHandler) Login(c *fiber.Ctx) error {
 			"data":    nil,
 		})
 	}
-
-	// Need to return user data as well to match Postman
-	// But for now, just token as requested in previous steps, but Postman shows full user object.
-	// I will just return token structure as per common practice if not strictly enforcing the full object return yet,
-	// OR I should fetch user data to return it.
-	// Postman Login response:
-	// "data": { "nama": "...", "no_telp": "...", ..., "token": "..." }
-
-	// For now, let's stick to the token in data to keep it simple, or I can update Usecase to return User object too.
-	// Let's keep it simple first, as the user asked to change JSON tags primarily.
-	// I will format the response wrapper.
 
 	return c.Status(fiber.StatusOK).JSON(fiber.Map{
 		"status":  true,
@@ -105,7 +98,7 @@ func (h *UserHandler) Login(c *fiber.Ctx) error {
 }
 
 func (h *UserHandler) UpdateProfile(c *fiber.Ctx) error {
-	userID := uint(c.Locals("user_id").(float64)) // JWT claims are float64 by default
+	userID := uint(c.Locals("user_id").(float64))
 
 	var req dto.RegisterRequest
 	if err := c.BodyParser(&req); err != nil {

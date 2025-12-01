@@ -11,7 +11,7 @@ import (
 func main() {
 	baseURL := "http://localhost:8080/api/v1"
 
-	// 1. Login
+	// Login user
 	loginPayload := map[string]string{
 		"email":    "john@example.com",
 		"password": "password123",
@@ -30,7 +30,7 @@ func main() {
 	token := data["token"].(string)
 	fmt.Println("Token obtained")
 
-	// 2. Create Address
+	// Create address
 	addressPayload := map[string]string{
 		"title":       "Home",
 		"recipient":   "John Doe",
@@ -54,7 +54,7 @@ func main() {
 	body, _ = ioutil.ReadAll(resp.Body)
 	fmt.Println("Create Address Response:", string(body))
 
-	// 3. Get Addresses
+	// Get addresses
 	req, _ = http.NewRequest("GET", baseURL+"/addresses/", nil)
 	req.Header.Set("Authorization", "Bearer "+token)
 	resp, err = client.Do(req)

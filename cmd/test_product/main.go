@@ -14,7 +14,7 @@ import (
 func main() {
 	baseURL := "http://localhost:8080/api/v1"
 
-	// 1. Login
+	// Login user
 	loginPayload := map[string]string{
 		"email":    "john@example.com",
 		"password": "password123",
@@ -33,8 +33,7 @@ func main() {
 	token := data["token"].(string)
 	fmt.Println("Token obtained")
 
-	// 2. Create Product with Image
-	// Create a dummy image file
+	// Create product with image
 	dummyFile := "dummy.jpg"
 	ioutil.WriteFile(dummyFile, []byte("dummy image content"), 0644)
 	defer os.Remove(dummyFile)
@@ -66,7 +65,7 @@ func main() {
 	body, _ = ioutil.ReadAll(resp.Body)
 	fmt.Println("Create Product Response:", string(body))
 
-	// 3. Get Products
+	// Get all products
 	req, _ = http.NewRequest("GET", baseURL+"/products/", nil)
 	resp, err = client.Do(req)
 	if err != nil {

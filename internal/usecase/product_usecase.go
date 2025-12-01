@@ -26,7 +26,7 @@ func NewProductUsecase(productRepo repository.ProductRepository, userRepo reposi
 }
 
 func (u *productUsecase) Create(userID uint, req dto.ProductRequest, imagePaths []string) error {
-	// Get user's store
+
 	user, err := u.userRepo.FindByID(userID)
 	if err != nil {
 		return err
@@ -36,7 +36,7 @@ func (u *productUsecase) Create(userID uint, req dto.ProductRequest, imagePaths 
 		return errors.New("user does not have a store")
 	}
 
-	// Prepare Photos
+	// Prepare photos
 	var photos []entity.ProductPhoto
 	for _, path := range imagePaths {
 		photos = append(photos, entity.ProductPhoto{
@@ -56,6 +56,7 @@ func (u *productUsecase) Create(userID uint, req dto.ProductRequest, imagePaths 
 		Photos:        photos,
 	}
 
+	// Create product
 	return u.productRepo.Create(product)
 }
 
@@ -105,6 +106,7 @@ func (u *productUsecase) Update(userID, productID uint, req dto.ProductRequest, 
 	}
 
 	product.CategoryID = req.CategoryID
+	product.CategoryID = req.CategoryID
 	product.Name = req.Name
 	product.Slug = utils.GenerateSlug(req.Name)
 	product.ResellerPrice = req.ResellerPrice
@@ -118,6 +120,7 @@ func (u *productUsecase) Update(userID, productID uint, req dto.ProductRequest, 
 		})
 	}
 
+	// Update product
 	return u.productRepo.Update(product)
 }
 

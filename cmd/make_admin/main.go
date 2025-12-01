@@ -12,12 +12,12 @@ import (
 func main() {
 	cfg := config.LoadConfig()
 
-	// Connect Database
+	// Connect to database
 	dsn := fmt.Sprintf("%s:%s@tcp(%s:%s)/%s?charset=utf8mb4&parseTime=True&loc=Local",
 		cfg.DBUser, cfg.DBPass, cfg.DBHost, cfg.DBPort, cfg.DBName)
 	database.ConnectDB(dsn)
 
-	// Update user to admin
+	// Promote user to admin
 	if len(os.Args) < 2 {
 		log.Fatal("Usage: go run cmd/make_admin/main.go <email>")
 	}

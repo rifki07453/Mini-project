@@ -12,7 +12,7 @@ import (
 func main() {
 	cfg := config.LoadConfig()
 
-	// Connect without DB name
+	// Connect to MySQL
 	dsn := fmt.Sprintf("%s:%s@tcp(%s:%s)/?charset=utf8mb4&parseTime=True&loc=Local",
 		cfg.DBUser, cfg.DBPass, cfg.DBHost, cfg.DBPort)
 
@@ -21,7 +21,7 @@ func main() {
 		log.Fatal("Failed to connect to MySQL: ", err)
 	}
 
-	// Create Database
+	// Create database
 	err = db.Exec(fmt.Sprintf("CREATE DATABASE IF NOT EXISTS %s", cfg.DBName)).Error
 	if err != nil {
 		log.Fatal("Failed to create database: ", err)

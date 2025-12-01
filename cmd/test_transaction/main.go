@@ -11,7 +11,7 @@ import (
 func main() {
 	baseURL := "http://localhost:8080/api/v1"
 
-	// 1. Login
+	// Login user
 	loginPayload := map[string]string{
 		"email":    "john@example.com",
 		"password": "password123",
@@ -30,8 +30,7 @@ func main() {
 	token := data["token"].(string)
 	fmt.Println("Token obtained")
 
-	// 2. Create Transaction
-	// Assuming Address ID 1 and Product ID 1 exist (created in previous tests)
+	// Create transaction
 	transactionPayload := map[string]interface{}{
 		"address_id":     1,
 		"payment_method": "transfer",
@@ -56,7 +55,7 @@ func main() {
 	body, _ = ioutil.ReadAll(resp.Body)
 	fmt.Println("Create Transaction Response:", string(body))
 
-	// 3. Get Transactions
+	// Get all transactions
 	req, _ = http.NewRequest("GET", baseURL+"/transactions/", nil)
 	req.Header.Set("Authorization", "Bearer "+token)
 	resp, err = client.Do(req)

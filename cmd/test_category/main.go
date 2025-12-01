@@ -11,7 +11,7 @@ import (
 func main() {
 	baseURL := "http://localhost:8080/api/v1"
 
-	// 1. Login
+	// Login user
 	loginPayload := map[string]string{
 		"email":    "john@example.com",
 		"password": "password123",
@@ -30,7 +30,7 @@ func main() {
 	token := data["token"].(string)
 	fmt.Println("Token obtained")
 
-	// 2. Create Category (Should succeed if admin)
+	// Create category
 	categoryPayload := map[string]string{
 		"name": "Electronics",
 	}

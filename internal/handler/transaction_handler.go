@@ -19,10 +19,12 @@ func NewTransactionHandler(transactionUsecase usecase.TransactionUsecase) *Trans
 func (h *TransactionHandler) Create(c *fiber.Ctx) error {
 	userID := uint(c.Locals("user_id").(float64))
 	var req dto.TransactionRequest
+	// Parse request body
 	if err := c.BodyParser(&req); err != nil {
 		return c.Status(fiber.StatusBadRequest).JSON(fiber.Map{"message": "Invalid request body"})
 	}
 
+	// Create transaction
 	if err := h.transactionUsecase.Create(userID, req); err != nil {
 		return c.Status(fiber.StatusBadRequest).JSON(fiber.Map{"message": err.Error()})
 	}
@@ -37,6 +39,7 @@ func (h *TransactionHandler) FindAll(c *fiber.Ctx) error {
 	page := c.QueryInt("page", 1)
 	offset := (page - 1) * limit
 
+	// Fetch transactions
 	transactions, total, err := h.transactionUsecase.FindAll(userID, limit, offset)
 	if err != nil {
 		return c.Status(fiber.StatusInternalServerError).JSON(fiber.Map{"message": err.Error()})

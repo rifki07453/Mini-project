@@ -40,7 +40,8 @@ func NewTransactionUsecase(
 }
 
 func (u *transactionUsecase) Create(userID uint, req dto.TransactionRequest) error {
-	// Validate Address
+
+	// Validate address
 	address, err := u.addressRepo.FindByID(req.AddressID)
 	if err != nil {
 		return errors.New("address not found")
@@ -62,17 +63,17 @@ func (u *transactionUsecase) Create(userID uint, req dto.TransactionRequest) err
 			return fmt.Errorf("insufficient stock for product %s", product.Name)
 		}
 
-		// Calculate price (Using ConsumerPrice as default for transaction)
+		// Calculate price
 		price := product.ConsumerPrice * float64(detailReq.Quantity)
 		totalPrice += price
 
-		// Update Stock
+		// Update stock
 		product.Stock -= detailReq.Quantity
 		if err := u.productRepo.Update(product); err != nil {
 			return err
 		}
 
-		// Create Log
+		// Create product log
 		log := entity.ProductLog{
 			ProductID:     product.ID,
 			StoreID:       product.StoreID,
@@ -89,7 +90,7 @@ func (u *transactionUsecase) Create(userID uint, req dto.TransactionRequest) err
 			ProductID:  product.ID,
 			StoreID:    product.StoreID,
 			Quantity:   detailReq.Quantity,
-			TotalPrice: price, // Total price for this item (qty * price)
+			TotalPrice: price, // Total price per item
 			ProductLog: log,
 		})
 	}
